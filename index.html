@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>yanzutiktokdownloader // SYSTEM V.2</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>TIKTOK DOWNLOADER</h1>
+            <span class="status" id="statusText">ONLINE</span>
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="urlInput" placeholder="Paste link here >>" autocomplete="off">
+        </div>
+
+        <button class="btn-extract" id="mainBtn" onclick="fetchData()">[ DOWNLOAD ]</button>
+        <div class="loader" id="loader"></div>
+
+        <div class="result-panel" id="resultPanel">
+            <div class="terminal-log" id="terminalLog"></div>
+            
+            <div class="download-card" id="downloadCard" style="display: none;">
+                <div class="thumbnail-box">
+                    <span id="thumbIcon" style="font-size: 0.6rem; color: var(--text-dim);">MEDIA_ID</span>
+                    <img id="videoThumb" src="" style="width:100%; height:100%; object-fit:cover; display:none;">
+                </div>
+                <div class="meta-data">
+                    <h3 id="videoTitle" style="font-size: 0.9rem; color: var(--primary-neon);">DATA_NODE</h3>
+                    <div class="meta-actions">
+                        <a href="#" class="action-btn" id="downloadMp4" target="_blank">GET_VIDEO_MP4</a>
+                        <a href="#" class="action-btn btn-audio" id="downloadMp3" target="_blank">GET_AUDIO_MP3</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function fetchData() {
+            const input = document.getElementById('urlInput').value;
+            const loader = document.getElementById('loader');
+            const resultPanel = document.getElementById('resultPanel');
+            const log = document.getElementById('terminalLog');
+            const card = document.getElementById('downloadCard');
+            const btn = document.getElementById('mainBtn');
+            const statusText = document.getElementById('statusText');
+
+            if (!input) {
+                typeWriter("ERROR: URL_MISSING.", log, true);
+                return;
+            }
+
+            // Reset UI
+            btn.disabled = true;
+            statusText.innerText = "PROCESSING";
+            resultPanel.style.display = 'block';
+            card.style.display = 'none';
+            log.innerHTML = '';
+            loader.style.display = 'block';
+            
+            typeWriter("INITIALIZING SCAN...", log, false, async () => {
+                try {
+                    // PANGGIL API TIKWM
+                    const response = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(input)}`);
+                    const res = await response.json();
+
+                    if (res.code === 0) {
+                        const data = res.data;
+                        loader.style.display = 'none';
+                        
+                        log.innerHTML += '<span style="display:block">> BYPASSING_FIREWALL... DONE</span>';
+                        log.innerHTML += '<span style="display:block">> EXTRACTING_STREAMS... DONE</span>';
+                        log.innerHTML += '<span style="display:block; color:var(--primary-neon)">> ENCAPSULATION_COMPLETE</span>';
+                        
+                        // Update UI dengan data API
+                        card.style.display = 'flex';
+                        document.getElementById('videoTitle').innerText = data.title ? data.title.substring(0, 25) + "..." : "NODE_EXTRACTED";
+                        
+                        // Set Link Download
+                        document.getElementById('downloadMp4').href = data.play; // Tanpa Watermark
+                        document.getElementById('downloadMp3').href = data.music; // Audio saja
+
+                        // Update Thumbnail jika ada
+                        if(data.cover) {
+                            const thumbImg = document.getElementById('videoThumb');
+                            thumbImg.src = data.cover;
+                            thumbImg.style.display = 'block';
+                            document.getElementById('thumbIcon').style.display = 'none';
+                        }
+                    } else {
+                        throw new Error("INVALID_LINK_OR_SERVER_TIMEOUT");
+                    }
+                } catch (error) {
+                    loader.style.display = 'none';
+                    typeWriter("ERROR: " + error.message, log, true);
+                } finally {
+                    btn.disabled = false;
+                    statusText.innerText = "ONLINE";
+                }
+            });
+        }
+
+        function typeWriter(text, element, isError, callback) {
+            element.innerHTML = "";
+            let i = 0;
+            element.style.color = isError ? "var(--secondary-neon)" : "var(--text-dim)";
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, 30);
+                } else if (callback) callback();
+            }
+            type();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+:root {
+    --bg-color: #050505;
+    --panel-color: #0a0f14;
+    --primary-neon: #00f3ff;
+    --secondary-neon: #ff0055;
+    --accent-gold: #f39c12;
+    --text-dim: #5c6773;
+    --text-bright: #ffffff;
+    --scan-line: rgba(0, 243, 255, 0.03);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-bright);
+    font-family: 'Share Tech Mono', monospace;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    background-image: 
+        linear-gradient(var(--scan-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--scan-line) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+body::after {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 0; left: 0; bottom: 0; right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    z-index: 2;
+    background-size: 100% 2px, 3px 100%;
+    pointer-events: none;
+}
+
+.container {
+    position: relative;
+    z-index: 3;
+    width: 90%;
+    max-width: 500px;
+    padding: 2rem;
+    background: rgba(10, 15, 20, 0.8);
+    border: 1px solid rgba(0, 243, 255, 0.2);
+    backdrop-filter: blur(5px);
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.05);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%);
+}
+
+.header {
+    border-bottom: 1px solid var(--text-dim);
+    margin-bottom: 2rem;
+    padding-bottom: 0.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+h1 {
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+    text-shadow: 0 0 5px var(--primary-neon);
+}
+
+.status {
+    font-size: 0.8rem;
+    color: var(--primary-neon);
+    animation: blink 2s infinite;
+}
+
+.input-group {
+    position: relative;
+    margin-bottom: 2rem;
+}
+
+input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid var(--text-dim);
+    color: var(--text-bright);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem;
+    padding: 10px 0;
+    transition: 0.3s;
+}
+
+input:focus {
+    outline: none;
+    border-bottom-color: var(--primary-neon);
+}
+
+.btn-extract {
+    width: 100%;
+    padding: 15px;
+    background: transparent;
+    color: var(--primary-neon);
+    border: 1px solid var(--primary-neon);
+    font-family: 'Share Tech Mono', monospace;
+    cursor: pointer;
+    transition: 0.3s;
+    text-transform: uppercase;
+}
+
+.btn-extract:hover {
+    background: var(--primary-neon);
+    color: var(--bg-color);
+    box-shadow: 0 0 15px var(--primary-neon);
+}
+
+.result-panel {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px dashed var(--text-dim);
+    display: none;
+}
+
+.terminal-log {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    margin-bottom: 1rem;
+    min-height: 40px;
+}
+
+.download-card {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    background: rgba(255,255,255,0.05);
+    padding: 1rem;
+    border-left: 3px solid var(--primary-neon);
+}
+
+.thumbnail-box {
+    width: 70px;
+    height: 70px;
+    background: #222;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--text-dim);
+}
+
+.meta-data { flex: 1; }
+
+.meta-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.action-btn {
+    flex: 1;
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--text-bright);
+    text-decoration: none;
+    border: 1px solid var(--text-dim);
+    padding: 6px 2px;
+    transition: 0.2s;
+}
+
+.action-btn:hover {
+    border-color: var(--primary-neon);
+    color: var(--primary-neon);
+}
+
+.btn-audio {
+    color: var(--accent-gold);
+    border-color: rgba(243, 156, 18, 0.4);
+}
+
+.btn-audio:hover {
+    border-color: var(--accent-gold);
+    color: var(--accent-gold);
+}
+
+.loader {
+    width: 100%; height: 2px; background: #222;
+    margin-top: 10px; position: relative;
+    overflow: hidden; display: none;
+}
+
+.loader::after {
+    content: ''; position: absolute; left: -50%;
+    height: 100%; width: 50%; background: var(--primary-neon);
+    animation: loading 1s linear infinite;
+}
+
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes loading { 0% { left: -50%; } 100% { left: 100%; } }
